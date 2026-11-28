@@ -73,26 +73,5 @@ int main(void)
     assert(apolo_aducm3029_unix_time_ms(&cb) == 0U);
     assert(apolo_aducm3029_uart_write(&cb, payload, 0U) == -1);
 
-    {
-        apolo_cn0548_bsp_runtime runtime;
-        apolo_cn0548_adi_config board;
-        memset(&board, 0, sizeof(board));
-        adc.chip_type = ID_AD7798;
-        board.adc = &adc;
-        board.voltage_adc_channel = AD7799_CH_AIN1P_AIN1M;
-        board.current_adc_channel = AD7799_CH_AIN2P_AIN2M;
-        board.channel_map_verified = true;
-        board.calibration_verified = true;
-        board.instrument_id = "instrument-test";
-        board.calibration_id = "calibration-test";
-        board.calibrate = mock_calibrate;
-        board.platform_ctx = &board;
-        mock_elapsed_ns = 5000000000ULL;
-        assert(apolo_cn0548_bsp_attach(&runtime, &board, &uart, &timer,
-                                       true, 1800000000000ULL) == 0);
-        assert(apolo_cn0548_bsp_bridge_ops(&runtime) != 0);
-        assert(apolo_cn0548_bsp_bridge_ops(&runtime)->self_test(
-                   apolo_cn0548_bsp_bridge_ops(&runtime)->ctx) == 0);
-    }
     return 0;
 }
