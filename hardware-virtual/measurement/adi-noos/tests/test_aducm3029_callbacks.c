@@ -18,7 +18,7 @@ int32_t ad7799_read(struct ad7799_dev *dev, uint8_t reg, uint32_t *value)
     return 0;
 }
 int32_t ad7799_read_channel(struct ad7799_dev *dev, uint8_t ch, int32_t *value)
-{ (void)dev; (void)ch; (void)value; return -1; }
+{ (void)dev; (void)ch; if (value) *value = 123; return value ? 0 : -1; }
 uint32_t no_os_uart_get_errors(struct no_os_uart_desc *desc)
 { (void)desc; return mock_uart_errors; }
 int32_t no_os_uart_write(struct no_os_uart_desc *desc, const uint8_t *data,
@@ -27,6 +27,14 @@ int32_t no_os_uart_write(struct no_os_uart_desc *desc, const uint8_t *data,
 int32_t no_os_timer_get_elapsed_time_nsec(struct no_os_timer_desc *desc,
                                            uint64_t *elapsed)
 { (void)desc; if (mock_timer_error) return -1; *elapsed = mock_elapsed_ns; return 0; }
+
+static int mock_calibrate(void *ctx, apolo_channel channel, int32_t raw,
+                          enum ad7799_precision precision, int32_t *out,
+                          bool *overrange)
+{
+    (void)ctx; (void)channel; (void)precision;
+    *out = raw; *overrange = false; return 0;
+}
 
 int main(void)
 {
@@ -64,5 +72,27 @@ int main(void)
     mock_elapsed_ns = 0U;
     assert(apolo_aducm3029_unix_time_ms(&cb) == 0U);
     assert(apolo_aducm3029_uart_write(&cb, payload, 0U) == -1);
+
+    {
+        apolo_cn0548_bsp_runtime runtime;
+        apolo_cn0548_adi_config board;
+        memset(&board, 0, sizeof(board));
+        adc.chip_type = ID_AD7798;
+        board.adc = &adc;
+        board.voltage_adc_channel = AD7799_CH_AIN1P_AIN1M;
+        board.current_adc_channel = AD7799_CH_AIN2P_AIN2M;
+        board.channel_map_verified = true;
+        board.calibration_verified = true;
+        board.instrument_id = "instrument-test";
+        board.calibration_id = "calibration-test";
+        board.calibrate = mock_calibrate;
+        board.platform_ctx = &board;
+        mock_elapsed_ns = 5000000000ULL;
+        assert(apolo_cn0548_bsp_attach(&runtime, &board, &uart, &timer,
+                                       true, 1800000000000ULL) == 0);
+        assert(apolo_cn0548_bsp_bridge_ops(&runtime) != 0);
+        assert(apolo_cn0548_bsp_bridge_ops(&runtime)->self_test(
+                   apolo_cn0548_bsp_bridge_ops(&runtime)->ctx) == 0);
+    }
     return 0;
 }
