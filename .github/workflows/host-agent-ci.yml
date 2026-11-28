@@ -41,10 +41,10 @@ jobs:
           printf '#include "%s"\nint main(){apolo::AdcSample s{}; return apolo::decode_measurement(s).valid ? 1 : 0;}\n' "$GITHUB_WORKSPACE/hardware-virtual/measurement/firmware/cpp/apolo_measurement.hpp" > /tmp/apolo_measurement_cpp.cpp
           g++ -std=c++17 -Wall -Wextra -Werror -c /tmp/apolo_measurement_cpp.cpp -o /tmp/apolo_measurement_cpp.o
           g++ -std=c++17 -Wall -Wextra -Werror $(pkg-config --cflags systemc) -c "$GITHUB_WORKSPACE/hardware-virtual/measurement/systemc/apolo_measurement_systemc.cpp" -o /tmp/apolo_measurement_systemc.o
-          iverilog -g2012 -s apolo_measurement_subsystem -tnull hardware-virtual/measurement/modules/rtl/systemverilog/apolo_measurement_subsystem.sv
-          iverilog -g2005 -s apolo_current_module -tnull hardware-virtual/measurement/modules/rtl/verilog/apolo_measurement_subsystem.v
+          iverilog -g2012 -s apolo_measurement_subsystem -tnull "$GITHUB_WORKSPACE/hardware-virtual/measurement/modules/rtl/systemverilog/apolo_measurement_subsystem.sv"
+          iverilog -g2005 -s apolo_current_module -tnull "$GITHUB_WORKSPACE/hardware-virtual/measurement/modules/rtl/verilog/apolo_measurement_subsystem.v"
           ghdl -a --std=08 "$GITHUB_WORKSPACE/hardware-virtual/measurement/modules/rtl/vhdl/apolo_measurement_subsystem.vhd"
-          gcc -std=c11 -Wall -Wextra -Werror -I hardware-virtual/measurement/modules/firmware/c -c hardware-virtual/measurement/modules/firmware/c/apolo_cn0548_bridge.c -o /tmp/apolo_cn0548_bridge.o
+          gcc -std=c11 -Wall -Wextra -Werror -I "$GITHUB_WORKSPACE/hardware-virtual/measurement/modules/firmware/c" -c "$GITHUB_WORKSPACE/hardware-virtual/measurement/modules/firmware/c/apolo_cn0548_bridge.c" -o /tmp/apolo_cn0548_bridge.o
           printf '#include "%s"\nint main(){apolo::Cn0548Ardz b; apolo::Adicup3029Bridge u; apolo::Adc16Stage a; apolo::VoltageModule v; apolo::CurrentModule i; a.latch(b.sample_ok(true,true,false),19000,3420); v.evaluate(a.valid,a.voltage_mv); i.evaluate(a.valid,a.current_ma); return !(u.next(a.valid)&&v.in_19v_window&&i.near_3420ma_test_point);}\n' "$GITHUB_WORKSPACE/hardware-virtual/measurement/modules/firmware/cpp/apolo_measurement_subsystem.hpp" > /tmp/apolo_measurement_modules.cpp
           g++ -std=c++17 -Wall -Wextra -Werror -c /tmp/apolo_measurement_modules.cpp -o /tmp/apolo_measurement_modules.o
           g++ -std=c++17 -Wall -Wextra -Werror $(pkg-config --cflags systemc) -c "$GITHUB_WORKSPACE/hardware-virtual/measurement/modules/systemc/apolo_measurement_subsystem.cpp" -o /tmp/apolo_measurement_subsystem_systemc.o
