@@ -86,3 +86,12 @@ The application calls the BSP-owned provider declared in `apolo_cn0548_bsp_resou
 For this initial integration milestone, the application performs a board self-test and emits exactly one measurement frame. A continuous loop is intentionally not fabricated: the CN0548 BSP source available to this repository does not expose a verified scheduler/delay contract for this variant. The board application can add a periodic caller after its actual scheduler/timing API is confirmed.
 
 The host CI compiles this variant against contract stubs only. This does not prove that the upstream CN0548 BSP provides the descriptors or that a CCES firmware image links. The BSP provider and full CCES build remain explicit integration gates. No power-control callback is present in this path.
+
+
+## BSP resource ownership audit (2026-11-28)
+
+The official CN0548 `cn0548.c` was inspected at ADI repository revision `4712f7c1a21237cabf0ed8bad030e4a752a79e63`. It calls `platform_init()`, initializes SPI and the AD7798, then enters `iio_app_run()`. It does not declare or pass an initialized no-OS UART or timer descriptor to the application. `parameters.h` defines UART device 0, the UART IRQ and 115200 baud, but those constants alone do not establish a live descriptor or ownership. It declares no timer ID.
+
+ADI documents UART0 as the only ADuCM302x UART peripheral. The ADuCM3029 no-OS timer driver multiplexes logical descriptors over one hardware timer selected by the first initialization. Consequently, neither a second UART nor an assumed timer ID may be introduced as a shortcut. The detailed source audit and integration decision are in `BSP_RESOURCE_AUDIT.md`.
+
+**Current blocker:** the CN0548 project does not expose the requested existing UART/timer descriptors in its checked-in application source. The BSP provider remains unimplemented until the actual CCES project can export descriptors with verified ownership/lifetime, or an explicitly reviewed port initializes them. The current contract must fail closed. No full CCES link/build or hardware validation is claimed.
