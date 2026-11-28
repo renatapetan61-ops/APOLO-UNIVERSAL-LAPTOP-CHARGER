@@ -46,3 +46,32 @@ timer and AD7798 APIs. It is not a complete CCES build, does not prove that
 the CN0548 board revision exposes a spare UART/timer, and does not validate
 the analog channel map, jumpers, calibration, isolation, protection or the
 19 V / 3.42 A operating point.
+
+## Implemented callback runtime
+
+`apolo_aducm3029_callbacks.c` now binds the official public no-OS calls:
+- AD7798 ID register read (`AD7799_REG_ID`) and silicon ID nibble check;
+- status register read and `AD7799_STAT_ERR` rejection;
+- UART peripheral error check and `no_os_uart_write()` on the descriptor supplied by its current owner;
+- `no_os_timer_get_elapsed_time_nsec()` for monotonic elapsed time;
+- externally synchronized Unix epoch + monotonic delta for Unix milliseconds.
+
+`apolo_cn0548_bsp_attach()` connects those callbacks to the existing
+`apolo_cn0548_adi_adapter`. Calibration context is kept separate from the
+BSP callback context so the existing traceable calibration function is not
+silently given a different context pointer.
+
+## cn0548.c hook status
+
+`cn0548_apolo_hook.inc` and `apolo_cn0548_application.h` provide the
+compile-time application hook. It is opt-in with
+`APOLO_CN0548_APOLO_VARIANT`; the stock IIO path remains unchanged.
+
+The official CN0548 `parameters.h` declares UART device 0, its IRQ and
+115200 baud. The stock `cn0548.c` does not create/pass a UART descriptor or
+timer descriptor to this adapter; it enters `iio_app_run()` instead.
+Therefore a board/application glue implementation of
+`apolo_cn0548_application_run()` must take ownership of the existing BSP
+UART/timer resources and build a non-IIO variant before this hook can link.
+Do not start IIO and APOLO JSON on the same UART. No timer ID, timer frequency,
+pinmux or new UART initialization is guessed by this overlay.
