@@ -5,11 +5,10 @@
 extern "C" {
 #endif
 /*
- * Application-specific entry point. The implementation must obtain the
- * existing UART/timer descriptors from the selected ADuCM3029 BSP variant,
- * disable the IIO UART transport, synchronize Unix time, attach the APOLO
- * callbacks, and run the application loop. No UART/timer settings are
- * prescribed here because the CN0548 demo does not currently expose them.
+ * APOLO non-IIO entry point. The implementation requests existing UART and
+ * timer descriptors plus a verified calibration/channel manifest from the
+ * BSP provider. It emits one measurement frame and returns; no scheduler,
+ * delay primitive, UART, timer, or analog configuration is invented here.
  */
 int apolo_cn0548_application_run(struct ad7799_dev *initialized_adc);
 #ifdef __cplusplus
