@@ -1,0 +1,8 @@
+# Include this fragment from the official ADI demo src.mk after setting APOLO_ROOT
+# to the absolute path of the APOLO-UNIVERSAL-LAPTOP-CHARGER checkout.
+ifndef APOLO_ROOT
+$(error Set APOLO_ROOT to the APOLO-UNIVERSAL-LAPTOP-CHARGER checkout root)
+endif
+SRC_DIRS += $(APOLO_ROOT)/hardware-virtual/measurement/adi-noos
+SRCS += $(APOLO_ROOT)/hardware-virtual/measurement/adi-noos/apolo_cn0548_adi_adapter.c
+SRCS += $(APOLO_ROOT)/hardware-virtual/measurement/modules/firmware/c/apolo_cn0548_bridge.c
