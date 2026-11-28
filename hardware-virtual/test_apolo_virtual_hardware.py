@@ -13,6 +13,16 @@ class VirtualHardwareTests(unittest.TestCase):
     def test_bms_overtemperature(self):
         b=VirtualBMS(); b.update(temperatures_c=[25]*15+[61])
         self.assertIn("CELL_OVERTEMPERATURE",b.evaluate()["faults"])
+    def test_bms_balancing_and_soc_estimate_are_virtual(self):
+        b=VirtualBMS(); b.update(voltages_v=[3.45]*15+[3.60])
+        report=b.evaluate()
+        self.assertEqual(report["cell_imbalance_v"],0.15)
+        self.assertTrue(report["balance_channels_requested"])
+        self.assertFalse(report["balancing_hardware_present"])
+        self.assertIn("soc_voltage_estimate_percent",report)
+    def test_bms_rejects_non_finite_sensor_data(self):
+        b=VirtualBMS()
+        with self.assertRaises(ValueError): b.update(current_a=float("nan"))
     def test_safety_latches_and_never_enables(self):
         board=ApoloVirtualHardwareBoard(); report=board.safety.evaluate(board.bms.evaluate(),bus_voltage_v=61)
         self.assertIn("BUS_OVERVOLTAGE",report["latched_faults"]); self.assertFalse(report["output_enable"])
