@@ -75,3 +75,14 @@ Therefore a board/application glue implementation of
 UART/timer resources and build a non-IIO variant before this hook can link.
 Do not start IIO and APOLO JSON on the same UART. No timer ID, timer frequency,
 pinmux or new UART initialization is guessed by this overlay.
+
+
+## APOLO non-IIO application entry point
+
+`apolo_cn0548_application.c` is the first non-IIO application entry point. It is compiled only when `APOLO_CN0548_DISABLE_IIO` is defined; otherwise compilation stops. The `cn0548.c` hook selects this entry point instead of `iio_app_run()` only in the APOLO build.
+
+The application calls the BSP-owned provider declared in `apolo_cn0548_bsp_resources.h`: `apolo_cn0548_bsp_get_existing_resources()`. The selected BSP/application must implement this provider and return already initialized UART/timer descriptors, the verified adapter configuration and an externally synchronized Unix epoch. The provider must not create peripherals, reuse an IIO-owned UART, or guess channel/calibration data. If any resource or manifest field is missing, startup fails closed.
+
+For this initial integration milestone, the application performs a board self-test and emits exactly one measurement frame. A continuous loop is intentionally not fabricated: the CN0548 BSP source available to this repository does not expose a verified scheduler/delay contract for this variant. The board application can add a periodic caller after its actual scheduler/timing API is confirmed.
+
+The host CI compiles this variant against contract stubs only. This does not prove that the upstream CN0548 BSP provides the descriptors or that a CCES firmware image links. The BSP provider and full CCES build remain explicit integration gates. No power-control callback is present in this path.
