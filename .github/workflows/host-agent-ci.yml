@@ -29,3 +29,15 @@ jobs:
         run: python -m unittest -v
       - name: Compile and test virtual hardware board
         run: python -m py_compile hardware-virtual/measurement/apolo_physical_measurement.py host-agent/apolo_host_agent.py hardware-virtual/apolo_virtual_hardware.py hardware-virtual/apolo_virtual_power_module.py hardware-virtual/apolo_laptop_compatibility.py && python -m unittest discover -s hardware-virtual -v && python -m unittest discover -s hardware-virtual/measurement -v
+      - name: Install HDL and SystemC toolchains
+        run: sudo apt-get update && sudo apt-get install -y iverilog ghdl libsystemc-dev
+      - name: Compile electrical measurement modules in all six languages
+        run: |
+          iverilog -g2012 -tnull hardware-virtual/measurement/rtl/systemverilog/apolo_electrical_measurement.sv
+          iverilog -g2005 -tnull hardware-virtual/measurement/rtl/verilog/apolo_electrical_measurement.v
+          mkdir -p /tmp/apolo-ghdl && cd /tmp/apolo-ghdl
+          ghdl -a --std=08 "$GITHUB_WORKSPACE/hardware-virtual/measurement/rtl/vhdl/apolo_electrical_measurement.vhd"
+          gcc -std=c11 -Wall -Wextra -Werror -c "$GITHUB_WORKSPACE/hardware-virtual/measurement/firmware/c/apolo_measurement.c" -o /tmp/apolo_measurement_c.o
+          printf '#include "%s"\nint main(){apolo::AdcSample s{}; return apolo::decode_measurement(s).valid ? 1 : 0;}\n' "$GITHUB_WORKSPACE/hardware-virtual/measurement/firmware/cpp/apolo_measurement.hpp" > /tmp/apolo_measurement_cpp.cpp
+          g++ -std=c++17 -Wall -Wextra -Werror -c /tmp/apolo_measurement_cpp.cpp -o /tmp/apolo_measurement_cpp.o
+          g++ -std=c++17 -Wall -Wextra -Werror $(pkg-config --cflags systemc) -c "$GITHUB_WORKSPACE/hardware-virtual/measurement/systemc/apolo_measurement_systemc.cpp" -o /tmp/apolo_measurement_systemc.o
