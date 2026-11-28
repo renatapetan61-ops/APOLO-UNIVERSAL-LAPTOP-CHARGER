@@ -5,6 +5,8 @@ on:
       - "android/**"
       - "simulator/**"
       - "sensor-contract/**"
+      - "hardware-virtual/**"
+      - "host-agent/**"
       - "*.gradle.kts"
       - "gradle.properties"
       - ".github/workflows/android-ci.yml"
