@@ -30,7 +30,8 @@ typedef struct {
     apolo_adi_calibrate_fn calibrate;
     apolo_adi_uart_write_fn uart_write;
     apolo_adi_unix_time_ms_fn unix_time_ms;
-    void *platform_ctx;
+    void *platform_ctx; /* Platform callbacks context. */
+    void *calibration_ctx; /* Optional separate calibration-record context. */
 } apolo_cn0548_adi_config;
 
 typedef struct {
