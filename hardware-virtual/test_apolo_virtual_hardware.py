@@ -37,5 +37,8 @@ class VirtualHardwareTests(unittest.TestCase):
     def test_snapshot_labels_emulation(self):
         r=ApoloVirtualHardwareBoard().snapshot()
         self.assertFalse(r["physical_hardware_present"]); self.assertFalse(r["power_output_enabled"])
+        self.assertEqual(r["power_module"]["target_voltage_v"],19.0)
+        self.assertEqual(r["power_module"]["virtual_output_power_w"],64.98)
+        self.assertFalse(r["power_module"]["physical_output_enable"])
 
 if __name__=="__main__": unittest.main()
