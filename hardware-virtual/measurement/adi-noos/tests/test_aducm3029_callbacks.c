@@ -28,14 +28,6 @@ int32_t no_os_timer_get_elapsed_time_nsec(struct no_os_timer_desc *desc,
                                            uint64_t *elapsed)
 { (void)desc; if (mock_timer_error) return -1; *elapsed = mock_elapsed_ns; return 0; }
 
-static int mock_calibrate(void *ctx, apolo_channel channel, int32_t raw,
-                          enum ad7799_precision precision, int32_t *out,
-                          bool *overrange)
-{
-    (void)ctx; (void)channel; (void)precision;
-    *out = raw; *overrange = false; return 0;
-}
-
 int main(void)
 {
     struct ad7799_dev adc;
