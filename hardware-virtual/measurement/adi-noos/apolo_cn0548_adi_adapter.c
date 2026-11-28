@@ -43,7 +43,9 @@ static int read_calibrated(void *ctx, apolo_channel channel,
     if ((status & AD7799_STAT_ERR) != 0U)
         return -7;
 
-    rc = a->config.calibrate(a->config.platform_ctx, channel, adc_scaled,
+    rc = a->config.calibrate(a->config.calibration_ctx != NULL ?
+                             a->config.calibration_ctx : a->config.platform_ctx,
+                             channel, adc_scaled,
                              a->config.adc->precision, value, overrange);
     if (rc != 0 || *overrange) {
         *value = 0;

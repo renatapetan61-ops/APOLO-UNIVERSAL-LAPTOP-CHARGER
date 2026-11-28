@@ -3,6 +3,9 @@
 #include <stdint.h>
 #include <stdbool.h>
 #define ID_AD7798 0x8
+#define ID_AD7799 0x9
+#define AD7799_ID_MASK 0x0F
+#define AD7799_REG_ID 0x4
 #define AD7799_CH_AIN1P_AIN1M 0
 #define AD7799_CH_AIN2P_AIN2M 1
 #define AD7799_CH_AIN3P_AIN3M 2
