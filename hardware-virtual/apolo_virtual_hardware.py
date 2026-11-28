@@ -1,6 +1,7 @@
 """APOLO hardware-emulation layer. Synthetic only; never energizes outputs."""
 from dataclasses import dataclass, field
 from enum import Enum
+import math
 from typing import Any
 from apolo_virtual_power_module import ApoloVirtualPowerModule
 
@@ -53,21 +54,33 @@ class VirtualBMS:
         if voltages_v is not None:
             if len(voltages_v) != 16: raise ValueError("expected 16 cell voltages")
             self.voltages_v = [float(v) for v in voltages_v]
+            if not all(math.isfinite(v) for v in self.voltages_v): raise ValueError("cell voltages must be finite")
         if temperatures_c is not None:
             if len(temperatures_c) != 16: raise ValueError("expected 16 temperatures")
             self.temperatures_c = [float(v) for v in temperatures_c]
-        if current_a is not None: self.current_a = float(current_a)
+            if not all(math.isfinite(v) for v in self.temperatures_c): raise ValueError("temperatures must be finite")
+        if current_a is not None:
+            self.current_a = float(current_a)
+            if not math.isfinite(self.current_a): raise ValueError("current must be finite")
     def evaluate(self):
         faults = []
         if any(v < 2.50 or v > 3.65 for v in self.voltages_v): faults.append("CELL_VOLTAGE_OUT_OF_MODEL_RANGE")
         if any(t >= 60 for t in self.temperatures_c): faults.append("CELL_OVERTEMPERATURE")
+        if any(t <= -10 for t in self.temperatures_c): faults.append("CELL_UNDERTEMPERATURE")
         if abs(self.current_a) > 100: faults.append("CURRENT_LIMIT_EXCEEDED")
+        cell_min, cell_max = min(self.voltages_v), max(self.voltages_v)
+        imbalance = round(cell_max - cell_min, 4)
+        if imbalance > 0.15: faults.append("CELL_IMBALANCE_CRITICAL")
+        balance_channels = [i for i, v in enumerate(self.voltages_v, start=1) if imbalance > 0.02 and v > 3.40]
+        soc = round(max(0.0, min(100.0, (sum(self.voltages_v) / 16 - 2.50) / (3.65 - 2.50) * 100)), 1)
         return {"device":"APOLO-VIRTUAL-BMS-16S",
                 "state":DeviceState.FAULT_LATCHED.value if faults else DeviceState.READY.value,
                 "cell_count":16,"cell_voltages_v":self.voltages_v,
                 "pack_voltage_v":round(sum(self.voltages_v),4),"current_a":self.current_a,
-                "max_temperature_c":max(self.temperatures_c),"faults":faults,
-                "data_origin":"SYNTHETIC_SIMULATION"}
+                "max_temperature_c":max(self.temperatures_c),"min_temperature_c":min(self.temperatures_c),
+                "cell_imbalance_v":imbalance,"balance_channels_requested":balance_channels,
+                "soc_voltage_estimate_percent":soc,"faults":faults,
+                "balancing_hardware_present":False,"data_origin":"SYNTHETIC_SIMULATION"}
 
 class VirtualSafetyController:
     """Latched software safety model; output-enable is hard-disabled."""
