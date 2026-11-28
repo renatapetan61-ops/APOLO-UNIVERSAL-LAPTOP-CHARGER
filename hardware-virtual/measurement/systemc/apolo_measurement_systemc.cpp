@@ -1,5 +1,6 @@
 #include <systemc>
 using namespace sc_core;
+using namespace sc_dt;
 SC_MODULE(apolo_measurement_systemc){
  sc_in<bool> clk,rst_n,sample_valid,self_test_ok,overrange;
  sc_in<sc_int<32>> voltage_mv_signed; sc_in<sc_uint<32>> current_ma;
