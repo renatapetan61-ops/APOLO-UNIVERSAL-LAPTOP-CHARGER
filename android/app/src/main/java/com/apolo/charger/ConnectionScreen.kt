@@ -115,6 +115,9 @@ fun ConnectionScreen() {
         Button(onClick = { callHostAgent("/v1/laptop/positivo-s2065/compatibility") }, enabled = !cameraBusy, modifier = Modifier.fillMaxWidth()) {
             Text(if (cameraBusy) "Consultando perfil..." else "Consultar compatibilidade virtual do Positivo S2065")
         }
+        Button(onClick = { callHostAgent("/v1/electrical/measurement") }, enabled = !cameraBusy, modifier = Modifier.fillMaxWidth()) {
+            Text(if (cameraBusy) "Lendo instrumento..." else "Ler medição elétrica REAL do instrumento")
+        }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Resultado da verificação USB", style = MaterialTheme.typography.titleMedium)
