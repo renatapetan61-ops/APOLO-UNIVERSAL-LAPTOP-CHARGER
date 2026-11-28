@@ -1,7 +1,6 @@
 #include "apolo_cn0548_application.h"
 #include "apolo_cn0548_bsp_resources.h"
 #include "../apolo_aducm3029_callbacks.h"
-#include "../apolo_cn0548_bsp_attach.c"
 #include "../../modules/firmware/c/apolo_cn0548_bridge.h"
 
 /*
