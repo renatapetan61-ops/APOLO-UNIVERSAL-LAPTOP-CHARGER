@@ -1,6 +1,9 @@
 import time
 import unittest
-from apolo_physical_measurement import PhysicalMeasurementAdapter
+try:
+    from .apolo_physical_measurement import PhysicalMeasurementAdapter
+except ImportError:  # unittest discover -s hardware-virtual/measurement
+    from apolo_physical_measurement import PhysicalMeasurementAdapter
 class PhysicalMeasurementTests(unittest.TestCase):
     def sample(self, **updates):
         data={"protocol":"apolo-electrical-meter/1","data_origin":"PHYSICAL_INSTRUMENT",
