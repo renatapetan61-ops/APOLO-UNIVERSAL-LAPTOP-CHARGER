@@ -1,9 +1,9 @@
 #include "apolo_cn0548_bridge.h"
 #include <stdio.h>
-#include <string.h>
 static int safe_id(const char *s){
- if(!s||!*s)return 0;
- for(;*s;s++){char c=*s;if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='-'||c=='_'||c=='.'))return 0;}
+ size_t n=0;if(!s||!*s)return 0;
+ for(;*s;s++,n++){char c=*s;if(n>=48)return 0;
+  if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='-'||c=='_'||c=='.'))return 0;}
  return 1;
 }
 int apolo_cn0548_bridge_emit(apolo_adicup3029_ops *ops,apolo_bridge_state *state){
@@ -18,7 +18,7 @@ int apolo_cn0548_bridge_emit(apolo_adicup3029_ops *ops,apolo_bridge_state *state
  ms=ops->unix_time_ms(ops->ctx);
  n=snprintf(line,sizeof(line),
   "{\"protocol\":\"apolo-electrical-meter/1\",\"data_origin\":\"PHYSICAL_INSTRUMENT\","
-  "\"instrument_id\":\"%s\",\"calibration_id\":\"%s\",\"sequence\":%u,"
+  "\"instrument_id\":\"%.48s\",\"calibration_id\":\"%.48s\",\"sequence\":%u,"
   "\"timestamp_unix\":%.3f,\"voltage_v\":%.3f,\"current_a\":%.3f,"
   "\"polarity\":\"%s\",\"connector_fit\":\"NOT_ASSESSED\","
   "\"self_test\":true,\"overrange\":false}\n",
