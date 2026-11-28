@@ -394,6 +394,9 @@ class Handler(BaseHTTPRequestHandler):
                        "note": "HTTP response proves the app reached this agent through the configured bridge; it does not test electrical USB power or data integrity."}
         elif self.path == "/v1/virtual-hardware/snapshot":
             payload = VIRTUAL_HARDWARE.snapshot()
+        elif self.path == "/v1/laptop/positivo-s2065/compatibility":
+            from apolo_laptop_compatibility import PositivoS2065Compatibility
+            payload = PositivoS2065Compatibility.report()
         elif self.path == "/v1/amis/status":
             payload = amis_status()
         elif self.path == "/v1/virtual-camera/status":
