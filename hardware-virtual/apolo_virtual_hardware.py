@@ -2,6 +2,7 @@
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
+from apolo_virtual_power_module import ApoloVirtualPowerModule
 
 class DeviceState(str, Enum):
     READY="READY"
@@ -114,10 +115,14 @@ class ApoloVirtualHardwareBoard:
         self.i2c.attach(VirtualI2CDevice(0x41,"APOLO-VIRTUAL-SAFETY",{
             0:Register(0,"DEVICE_ID",0x5AFE),1:Register(1,"FAULT_FLAGS",0)}))
         self.bms,self.safety,self.power_stage,self.usb_pd = VirtualBMS(),VirtualSafetyController(),VirtualPowerStage(),VirtualUsbPdController()
+        self.power_module = ApoloVirtualPowerModule()
     def snapshot(self):
         bms = self.bms.evaluate()
+        power_module = self.power_module.run_cycle(
+            input_voltage_v=24.0, target_voltage_v=19.0,
+            requested_current_a=3.42, bms_state=bms["state"])
         return {"board":"APOLO-VIRTUAL-HARDWARE-BOARD/1","mode":"HARDWARE_EMULATION",
                 "bus":{"type":"I2C","devices":self.i2c.scan()},"bms":bms,
-                "safety":self.safety.evaluate(bms),"power_output_enabled":False,
-                "physical_hardware_present":False,
+                "safety":self.safety.evaluate(bms),"power_module":power_module,
+                "power_output_enabled":False,"physical_hardware_present":False,
                 "warning":"Emulation only: no physical measurement, switching or power output."}
