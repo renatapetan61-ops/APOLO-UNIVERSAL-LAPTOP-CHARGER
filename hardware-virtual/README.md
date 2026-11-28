@@ -1,12 +1,31 @@
 # APOLO Virtual Hardware Board
 
-A hardware-emulation layer with a virtual board, I2C address enumeration and register maps, a 16S BMS model, a latched safety supervisor, a non-energizing power-stage calculator and a USB-PD policy-engine model.
+This package implements a software hardware-emulation model in Python. It is not a physical circuit and does not energize outputs.
 
-All values are synthetic inputs or calculations. This is not a QEMU guest device model, physical sensor, BMS, independent protection circuit, USB-C PD PHY, converter, charger or certified design. It does not access GPIO/I2C hardware and cannot energize an output. The output-enable and switching paths remain false.
+## Virtual devices
+- **APOLO Virtual BMS 16S:** cell-voltage and temperature channels, pack voltage, voltage-only SoC estimate, cell-imbalance detection, balancing-channel requests and protection fault reporting.
+- **APOLO Virtual Safety Controller:** latched fault supervisor and permanent output inhibit.
+- **APOLO Virtual Power Module:** stateful synchronous buck/boost control-loop model with soft-start, simulated power-good, UVLO, OVLO, OVP, OCP, OTP, power limit and BMS interlock.
+- **Virtual I²C bus:** address enumeration, register access permissions and collision checks.
+- **Virtual USB-C PD policy engine:** simulated fixed PDO contract acceptance/rejection; no CC pins or physical PHY.
+- **Positivo Unique TV S2065 profile:** reference-only 19 V, 3.42 A, 64.98 W target and reported 5.5 x 2.5 mm barrel connector dimensions. Polarity and physical jack measurements remain unverified.
 
-A physical product still requires reviewed schematics, component selection, PCB, isolated/appropriate analog measurement front ends, independent protection, fuse, thermal design, MCU firmware, calibration, fault-injection testing and qualified laboratory validation. Never connect a simulated 19 V output to a notebook.
+## Runtime integration
+The board snapshot is exposed by Host Agent at:
+- `GET /v1/virtual-hardware/snapshot`
+- `GET /v1/laptop/positivo-s2065/compatibility`
 
-Run tests from repository root:
+The Android app's Hardware screen reads the board snapshot. The Connection screen can request the S2065 compatibility profile through the Host Agent.
+
+## Data provenance and hard safety boundary
+Every emulated reading is marked synthetic or calculated. The model never reads physical ADCs, temperature probes, battery taps, USB-C CC pins, GPIO or PWM. `physical_switching`, `physical_output_enable` and board `power_output_enabled` remain false. The SoC estimate is a simple voltage interpolation for simulation only and is not a calibrated battery estimator. Balancing channels are requests in the model; no balancing hardware is present.
+
+The S2065 connector size comes from compatible replacement-adapter listings, not a measurement of the individual notebook. The 19 V and 3.42 A are the user's reported adapter label values. A software profile cannot measure jack voltage, verify polarity, prove connector fit, perform a controlled physical load test or authorize connection to the notebook.
+
+A physical product would require reviewed schematics, component selection, independent protections, fuse, thermal design, appropriate isolated measurement front ends, MCU firmware, calibration, fault-injection testing and qualified laboratory validation. Never connect an experimental output to the notebook.
+
+## Tests
+From repository root:
+```bash
 python3 -m unittest discover -s hardware-virtual -v
-
-Next: expose this snapshot through Host Agent with provenance labels, add an Android hardware-emulation screen, and only then consider a separate QEMU device model if guest-OS enumeration is required.
+```
