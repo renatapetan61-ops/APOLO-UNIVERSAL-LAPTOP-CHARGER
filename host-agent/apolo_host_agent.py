@@ -26,6 +26,7 @@ from apolo_diagnostics import run_diagnostics, run_windows_system_file_repair
 # Import the application-level hardware emulator from the repository's dedicated layer.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hardware-virtual"))
 from apolo_virtual_hardware import ApoloVirtualHardwareBoard
+from measurement.apolo_physical_measurement import METER as PHYSICAL_METER
 
 VIRTUAL_HARDWARE = ApoloVirtualHardwareBoard()
 
@@ -397,6 +398,8 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/v1/laptop/positivo-s2065/compatibility":
             from apolo_laptop_compatibility import PositivoS2065Compatibility
             payload = PositivoS2065Compatibility.report()
+        elif self.path == "/v1/electrical/measurement":
+            payload = PHYSICAL_METER.poll()
         elif self.path == "/v1/amis/status":
             payload = amis_status()
         elif self.path == "/v1/virtual-camera/status":
